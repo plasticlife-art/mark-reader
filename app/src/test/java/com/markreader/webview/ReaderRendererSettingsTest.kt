@@ -83,6 +83,11 @@ class ReaderRendererSettingsTest {
     }
 
     @Test
+    fun `the text width reaches the page as a percent`() {
+        assertEquals(70, settings(UserPreferences(textWidthPercent = 70)).textWidthPercent)
+    }
+
+    @Test
     fun `the code block wrap toggle drives word wrap`() {
         assertTrue(settings(wrap = true).wordWrap)
         assertEquals(false, settings(wrap = false).wordWrap)

@@ -15,8 +15,8 @@ enum class RendererTheme(internal val wire: String) {
  * The renderer settings the Android host drives.
  *
  * A deliberately small slice of the shared renderer's configuration — the fields the app has an
- * opinion about today, plus [codeFontFamily], which is this host's alone. The wire format is the
- * object `config.ts` persists, and the page validates every value again through `parseConfig` on
+ * opinion about today, plus [codeFontFamily] and [textWidthPercent], which are this host's alone.
+ * The wire format is the object `config.ts` persists, and the page validates every value again through `parseConfig` on
  * the way in: an out-of-range font size falls back to the host default for that one setting
  * rather than rendering something unreadable.
  *
@@ -33,13 +33,18 @@ data class RendererSettings(
     /**
      * The monospace stack for fenced code.
      *
-     * The one field here that is **not** part of the shared configuration. Code takes its font
+     * Like [textWidthPercent], **not** part of the shared configuration. Code takes its font
      * from `--vscode-editor-font-family`, which the vendored theme shim declares as a palette
      * value, so there is no `config.ts` key to fill — `parseConfig` drops this one and
      * `android-host.js` reads it off the raw payload instead. It is here rather than in a second
      * call because it is a reader setting like the other four, and it changes with them.
      */
     val codeFontFamily: String? = null,
+    /**
+     * How much of the page's width the text takes, in percent. This host's own, for the reason
+     * [codeFontFamily] is: the desktop app sizes its column with its window.
+     */
+    val textWidthPercent: Int? = null,
 ) {
     internal fun toJson(): JSONObject = JSONObject().apply {
         put("theme", theme.wire)
@@ -48,5 +53,6 @@ data class RendererSettings(
         lineHeight?.let { put("lineHeight", it) }
         fontFamily?.let { put("fontFamily", it) }
         codeFontFamily?.let { put("codeFontFamily", it) }
+        textWidthPercent?.let { put("textWidthPercent", it) }
     }
 }

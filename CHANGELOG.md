@@ -3,6 +3,16 @@
 All notable changes to MarkReader are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- Files opened from another app are now in the recent list. If the other app gives no lasting access, MarkReader keeps a private copy, so the file still opens later. The copy is deleted when the file leaves the list.
+- A home button in the reader's top bar, which also works when the document was opened from another app.
+- A Text width setting for the reader.
+
+### Fixed
+- The reading position and the recent entry are kept when another app hands over the same file under a new address.
+
 ## [1.2.0] - 2026-12-09
 
 ### Added

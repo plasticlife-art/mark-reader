@@ -29,7 +29,9 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.markreader"
+        // The fork's own package. Android refuses an update signed with another key, so under the
+        // original name it could only replace the original app, not install beside it.
+        applicationId = "com.markreader.fork"
         minSdk = 24
         targetSdk = 36
         versionCode = 11

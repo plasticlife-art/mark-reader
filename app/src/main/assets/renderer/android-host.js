@@ -214,8 +214,24 @@ function validCodeFontFamily(raw) {
 }
 
 /**
- * Writes the three typography custom properties `markdown.css` reads, and the one it reads for
- * code.
+ * How much of the page's width the text takes, in percent. This host's own setting, held and
+ * checked here for the same reason as {@link codeFontFamily}.
+ *
+ * Undefined until the app sends one, which leaves the default in `android-host.html`.
+ *
+ * @type {number | undefined}
+ */
+let textWidthPercent;
+
+/** @returns {number | undefined} the width, or undefined for anything that is not a usable one. */
+function validTextWidthPercent(raw) {
+	const percent = raw?.textWidthPercent;
+	return typeof percent === 'number' && percent >= 20 && percent <= 100 ? percent : undefined;
+}
+
+/**
+ * Writes the three typography custom properties `markdown.css` reads, the one it reads for code,
+ * and the text width `android-host.html` reads.
  *
  * Nothing in the renderer does this today — `fontSize`, `lineHeight` and `fontFamily` are in
  * `config.ts` and are read by no one, so `markdown.css` falls back to its own `14px` — which is
@@ -235,6 +251,9 @@ function applyTypography() {
 	style.setProperty('--markdown-font-family', config.fontFamily);
 	if (codeFontFamily) {
 		document.body.style.setProperty('--vscode-editor-font-family', codeFontFamily);
+	}
+	if (textWidthPercent) {
+		style.setProperty('--mr-text-width', `${textWidthPercent}%`);
 	}
 }
 
@@ -888,6 +907,7 @@ const page = {
 		const after = setConfig(parseConfig(raw));
 
 		codeFontFamily = validCodeFontFamily(raw) ?? codeFontFamily;
+		textWidthPercent = validTextWidthPercent(raw) ?? textWidthPercent;
 
 		applyTypography();
 		view.applyTheme();

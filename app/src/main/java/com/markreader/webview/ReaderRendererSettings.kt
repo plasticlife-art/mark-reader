@@ -36,6 +36,7 @@ fun rendererSettingsFor(
         lineHeight = lineHeight.coerceIn(MIN_LINE_HEIGHT, MAX_LINE_HEIGHT),
         fontFamily = readingStack(preferences.readingFont),
         codeFontFamily = codeStack(preferences.codeFont),
+        textWidthPercent = preferences.textWidthPercent,
     )
 }
 

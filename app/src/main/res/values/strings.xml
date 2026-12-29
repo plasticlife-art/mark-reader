@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">MarkReader</string>
+    <string name="app_name" translatable="false">MarkReader Fork</string>
 
     <!-- Shared actions and labels -->
     <string name="action_back">Back</string>
@@ -30,6 +30,7 @@
     <string name="viewer_subtitle_plain_text">Plain text</string>
     <string name="viewer_subtitle_raw_mode">Raw mode</string>
     <string name="viewer_subtitle_rendered_mode">Rendered mode</string>
+    <string name="viewer_home">Home screen</string>
     <string name="viewer_search">Search</string>
     <string name="viewer_more_options">More options</string>
     <string name="viewer_view_rendered">View rendered</string>
@@ -156,6 +157,9 @@
     <string name="settings_line_height">Line height</string>
     <!-- Line height as a multiple of the font size, e.g. "1.5x". -->
     <string name="settings_line_height_value">%1$sx</string>
+    <string name="settings_text_width">Text width</string>
+    <!-- How much of the screen's width the text takes, e.g. "92%". -->
+    <string name="settings_text_width_value">%1$d%%</string>
     <string name="settings_text_alignment">Text alignment</string>
     <string name="settings_text_alignment_subtitle">How paragraphs are laid out</string>
     <string name="settings_github">GitHub</string>

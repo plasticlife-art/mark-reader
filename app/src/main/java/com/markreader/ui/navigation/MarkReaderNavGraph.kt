@@ -42,6 +42,7 @@ fun NavGraphBuilder.markReaderNavGraph(
             .getStateFlow("file_saved", false)
             .collectAsStateWithLifecycle()
         ViewerScreen(
+            onOpenHome = { navController.navigateHome() },
             onOpenSettings = { navController.navigateToSettings() },
             onOpenEditor = { editorUri ->
                 navController.navigate(NavRoutes.Editor.createRoute(editorUri))
@@ -70,6 +71,18 @@ fun NavGraphBuilder.markReaderNavGraph(
                 navController.previousBackStackEntry?.savedStateHandle?.set("file_saved", true)
             }
         )
+    }
+}
+
+/**
+ * Leaves the reader for the home screen. A document opened from another app has no home screen
+ * behind it, so one takes the reader's place, and Back from there leaves the app.
+ */
+private fun NavController.navigateHome() {
+    if (popBackStack(NavRoutes.Home.route, inclusive = false)) return
+    navigate(NavRoutes.Home.route) {
+        popUpTo(NavRoutes.Viewer.route) { inclusive = true }
+        launchSingleTop = true
     }
 }
 

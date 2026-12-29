@@ -39,7 +39,7 @@ app/src/main/java/com/markreader/
   ui/screens/              Home, Viewer, Editor, Settings and their view models
   ui/expressive/           the Material 3 expressive components the screens share
   ui/theme/, ui/navigation/
-  data/                    preferences and recent files
+  data/                    preferences, recent files and reading positions
 app/src/main/assets/renderer/  ← built in markreader-desktop. See MANIFEST.md there
 app/src/main/res/font/     bundled fonts, for Compose, the TextView and the page
 ```

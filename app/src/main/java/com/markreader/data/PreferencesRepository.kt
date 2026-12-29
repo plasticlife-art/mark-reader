@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -30,6 +31,7 @@ class PreferencesRepository private constructor(private val context: Context) {
         val CODE_FONT = stringPreferencesKey("code_font")
         val FONT_SIZE = floatPreferencesKey("font_size")
         val LINE_HEIGHT = floatPreferencesKey("line_height")
+        val TEXT_WIDTH_PERCENT = intPreferencesKey("text_width_percent")
         val TEXT_ALIGNMENT = stringPreferencesKey("text_alignment")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val VOLUME_KEYS_SCROLL = booleanPreferencesKey("volume_keys_scroll")
@@ -98,6 +100,7 @@ class PreferencesRepository private constructor(private val context: Context) {
                 codeFont = codeFont,
                 fontSizeSp = fontSize,
                 lineHeight = lineHeight,
+                textWidthPercent = prefs[Keys.TEXT_WIDTH_PERCENT] ?: DEFAULT_TEXT_WIDTH_PERCENT,
                 textAlignment = alignment,
                 keepScreenOn = prefs[Keys.KEEP_SCREEN_ON] ?: false,
                 volumeKeysScroll = prefs[Keys.VOLUME_KEYS_SCROLL] ?: false
@@ -138,6 +141,10 @@ class PreferencesRepository private constructor(private val context: Context) {
 
     suspend fun setLineHeight(height: Float) {
         context.dataStore.edit { it[Keys.LINE_HEIGHT] = height }
+    }
+
+    suspend fun setTextWidthPercent(percent: Int) {
+        context.dataStore.edit { it[Keys.TEXT_WIDTH_PERCENT] = percent }
     }
 
     suspend fun setTextAlignment(alignment: TextAlignmentPreference) {

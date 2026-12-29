@@ -55,6 +55,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { repository.setLineHeight(height) }
     }
 
+    fun setTextWidthPercent(percent: Int) {
+        viewModelScope.launch { repository.setTextWidthPercent(percent) }
+    }
+
     fun setTextAlignment(alignment: TextAlignmentPreference) {
         viewModelScope.launch { repository.setTextAlignment(alignment) }
     }

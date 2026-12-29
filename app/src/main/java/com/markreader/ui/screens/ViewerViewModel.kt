@@ -107,6 +107,8 @@ class ViewerViewModel(
     /** The format for the document on screen, held so raw mode can ask it what it is. */
     private var currentFormat: DocumentFormat? = null
     private var currentUri: String? = null
+    /** The URI the recent list has the document under, which its reading position is saved by. */
+    private var listedUri: String? = null
     private var loadJob: Job? = null
     private var loadingJob: Job? = null
     private var searchJob: Job? = null
@@ -177,6 +179,7 @@ class ViewerViewModel(
         // A reload, after an edit, stays where the reader is. Another file starts from its own.
         val isSameDocument = currentUri == uriString
         currentUri = uriString
+        if (!isSameDocument) listedUri = uriString
         // Cancel any in-flight load: a slow read for a previous URI must not
         // finish after this one and overwrite the newer content.
         loadJob?.cancel()
@@ -198,16 +201,7 @@ class ViewerViewModel(
                 return@launch
             }
 
-            recentFilesRepository.recordOpen(uriString, fileName)
-            if (!isSameDocument) {
-                val saved = readingPositions.positionFor(uriString)
-                _readingPosition.value = saved
-                // Opening away from the top is a jump too: the way back is to the start. Not
-                // offered, as it would be on nearly every open; the menu's Jump back tile has it.
-                if (saved != null && !saved.isStart && text.isNotBlank()) {
-                    jumps.record(from = DOCUMENT_START, notify = false)
-                }
-            }
+            recordOpen(uriString, fileName, read, isSameDocument)
             if (text.isBlank()) {
                 showEmptyDocument(fileName, text)
                 return@launch
@@ -226,8 +220,31 @@ class ViewerViewModel(
         }
     }
 
+    /**
+     * Lists the document as recent, and takes up the reading position saved for it. Both go by
+     * the URI it is listed under, which is not always the one it was opened with.
+     */
+    private suspend fun recordOpen(
+        uriString: String,
+        fileName: String,
+        read: DocumentRead,
+        isSameDocument: Boolean
+    ) {
+        val record = recentFilesRepository.recordOpen(uriString, fileName, read.bytes)
+        listedUri = record.uri
+        record.replacedUri?.let { readingPositions.move(from = it, to = record.uri) }
+        if (isSameDocument) return
+        val saved = readingPositions.positionFor(record.uri)
+        _readingPosition.value = saved
+        // Opening away from the top is a jump too: the way back is to the start. Not
+        // offered, as it would be on nearly every open; the menu's Jump back tile has it.
+        if (saved != null && !saved.isStart && !read.text.isNullOrBlank()) {
+            jumps.record(from = DOCUMENT_START, notify = false)
+        }
+    }
+
     /** One document's read: its text, or the failure that explains why there is none. */
-    private class DocumentRead(val text: String?, val error: Exception?)
+    private class DocumentRead(val text: String?, val bytes: ByteArray?, val error: Exception?)
 
     /**
      * Clears every trace of the document being replaced, and arms the loading indicator.
@@ -275,17 +292,21 @@ class ViewerViewModel(
      * decides the message, and whether the screen offers to re-grant permission.
      */
     private suspend fun readDocument(uri: Uri): DocumentRead = try {
-        DocumentRead(readTextFromUri(uri), null)
+        val bytes = DocumentSource.read(getApplication(), uri)
+        // The viewer never writes, so it wants the text and not the encoding that came with it.
+        // Off the main thread regardless: this decodes up to MAX_FILE_BYTES.
+        val text = bytes?.let { withContext(Dispatchers.Default) { TextCodec.decode(it).text } }
+        DocumentRead(text, bytes, null)
     } catch (ex: CancellationException) {
         throw ex
     } catch (ex: FileTooLargeException) {
-        DocumentRead(null, ex)
+        DocumentRead(null, null, ex)
     } catch (ex: SecurityException) {
-        DocumentRead(null, ex)
+        DocumentRead(null, null, ex)
     } catch (ex: IOException) {
-        DocumentRead(null, ex)
+        DocumentRead(null, null, ex)
     } catch (ex: IllegalArgumentException) {
-        DocumentRead(null, ex)
+        DocumentRead(null, null, ex)
     }
 
     private fun showReadFailure(fileName: String, readError: Exception?) {
@@ -571,7 +592,7 @@ class ViewerViewModel(
      * when the reader stops.
      */
     fun onReadingLineChanged(line: Float) {
-        val uri = currentUri ?: return
+        val uri = listedUri ?: return
         val position = ReadingPosition(line, _scrollProgress.value ?: 0f)
         if (position != _readingPosition.value) {
             _readingPosition.value = position
@@ -695,7 +716,8 @@ class ViewerViewModel(
         } catch (_: IllegalArgumentException) {
         } catch (_: IllegalStateException) {
         }
-        return@withContext uri.lastPathSegment
+        // A provider that has withdrawn a file will not name it either; the recent list still can.
+        return@withContext recentFilesRepository.displayNameFor(uri.toString()) ?: uri.lastPathSegment
     }
 
     /** Only a hint: providers mislabel freely, so the resolver trusts the name over this. */
@@ -712,14 +734,6 @@ class ViewerViewModel(
         } catch (_: IllegalStateException) {
             null
         }
-    }
-
-    private suspend fun readTextFromUri(uri: Uri): String? {
-        val bytes = DocumentSource.read(getApplication<Application>().contentResolver, uri)
-            ?: return null
-        // The viewer never writes, so it wants the text and not the encoding that came with it.
-        // Off the main thread regardless: this decodes up to MAX_FILE_BYTES.
-        return withContext(Dispatchers.Default) { TextCodec.decode(bytes).text }
     }
 
     private fun ensureReadPermission(uri: Uri) {

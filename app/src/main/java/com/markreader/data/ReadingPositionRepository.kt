@@ -90,6 +90,14 @@ class ReadingPositionRepository private constructor(private val context: Context
         }
     }
 
+    /** Carries a position over to the URI its file is known by now. */
+    suspend fun move(from: String, to: String) {
+        context.readingPositionsDataStore.edit { prefs ->
+            val entries = ReadingPositionCodec.parse(prefs[key])
+            prefs[key] = ReadingPositionCodec.serialize(ReadingPositionCodec.move(entries, from, to))
+        }
+    }
+
     /** Forgets the position of [uri], so a file taken off the recent list starts at the top. */
     fun remove(uri: String) {
         writes.launch {
@@ -124,6 +132,14 @@ internal object ReadingPositionCodec {
     /** [entries] with [entry] in front, any older entry for its URI gone, capped at [MAX_ENTRIES]. */
     fun record(entries: List<SavedPosition>, entry: SavedPosition): List<SavedPosition> =
         (listOf(entry) + entries.filterNot { it.uri == entry.uri }).take(MAX_ENTRIES)
+
+    /** [entries] with the position of [from] under [to]. The later of two positions wins. */
+    fun move(entries: List<SavedPosition>, from: String, to: String): List<SavedPosition> {
+        val latest = entries.filter { it.uri == from || it.uri == to }.maxByOrNull { it.savedAt }
+            ?: return entries
+        val others = entries.filterNot { it.uri == from || it.uri == to }
+        return (others + latest.copy(uri = to)).sortedByDescending { it.savedAt }
+    }
 
     fun parse(json: String?): List<SavedPosition> {
         if (json.isNullOrBlank()) return emptyList()

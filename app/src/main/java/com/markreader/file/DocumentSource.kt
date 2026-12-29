@@ -1,7 +1,9 @@
 package com.markreader.file
 
 import android.content.ContentResolver
+import android.content.Context
 import android.net.Uri
+import com.markreader.data.RecentFileCopies
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -34,21 +36,35 @@ object DocumentSource {
      * All the bytes behind [uri], or null if it cannot be opened. Throws
      * [FileTooLargeException] past [MAX_FILE_BYTES].
      *
-     * Three sources in order: a pre-read registered by the Activity, then the ordinary input
-     * stream, then a file descriptor. The last is not redundant — some providers refuse
-     * `openInputStream` and allow `openFileDescriptor`.
+     * Four sources in order: a pre-read registered by the Activity, then the ordinary input
+     * stream, then a file descriptor, then the copy kept for the recent list. The descriptor is
+     * not redundant — some providers refuse `openInputStream` and allow `openFileDescriptor`.
      */
-    suspend fun read(resolver: ContentResolver, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
+    suspend fun read(context: Context, uri: Uri): ByteArray? = withContext(Dispatchers.IO) {
         // Registered by MainActivity while it held the intent's grant. Restricted providers
         // reject reads from a ViewModel scope but allow them there, so this is the only route
         // that works for some documents. A null result means that read failed; fall through.
         ExternalFileCache.consume(uri.toString())?.await()?.let { return@withContext it }
 
-        resolver.openInputStream(uri)?.use { return@withContext readBounded(it) }
-        resolver.openFileDescriptor(uri, "r")?.use { descriptor ->
-            FileInputStream(descriptor.fileDescriptor).use { return@withContext readBounded(it) }
+        val copies = RecentFileCopies(context)
+        try {
+            readFromProvider(context.contentResolver, uri) ?: copies.read(uri.toString())
+        } catch (ex: SecurityException) {
+            // The usual end of a file another app lent: its grant went when the reader closed.
+            copies.read(uri.toString()) ?: throw ex
+        } catch (ex: IOException) {
+            copies.read(uri.toString()) ?: throw ex
+        } catch (ex: IllegalArgumentException) {
+            copies.read(uri.toString()) ?: throw ex
         }
-        null
+    }
+
+    private fun readFromProvider(resolver: ContentResolver, uri: Uri): ByteArray? {
+        resolver.openInputStream(uri)?.use { return readBounded(it) }
+        resolver.openFileDescriptor(uri, "r")?.use { descriptor ->
+            FileInputStream(descriptor.fileDescriptor).use { return readBounded(it) }
+        }
+        return null
     }
 
     /** True if the bytes were written. Every failure is remedied the same way — save a copy. */

@@ -33,7 +33,7 @@ The App does not use any third-party services that collect data.
 
 ## Data Retention
 
-No data is stored beyond what you explicitly save to your device. Uninstalling the App removes all associated app data.
+The App keeps your settings, the list of recent files and your reading position in each. For a recent file that another app opened without giving lasting access, it also keeps a private copy, which is not included in backups and is deleted when the file leaves the recent list. No other data is stored beyond what you explicitly save to your device. Uninstalling the App removes all associated app data.
 
 ## Children's Privacy
 

@@ -50,6 +50,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PictureAsPdf
@@ -142,6 +143,7 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ViewerScreen(
+    onOpenHome: () -> Unit,
     onOpenSettings: () -> Unit,
     uriString: String?,
     modifier: Modifier = Modifier,
@@ -536,11 +538,11 @@ fun ViewerScreen(
                                     }
                                 },
                                 navigationIcon = {
-                                    if (canShowOutline) {
+                                    Row {
                                         FilledTonalIconButton(
                                             onClick = {
                                                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                                                isTocVisible = true
+                                                onOpenHome()
                                             },
                                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                                 containerColor = chromeColors.tonalContainer,
@@ -548,9 +550,26 @@ fun ViewerScreen(
                                             )
                                         ) {
                                             Icon(
-                                                imageVector = Icons.AutoMirrored.Rounded.FormatListBulleted,
-                                                contentDescription = stringResource(R.string.toc_title)
+                                                imageVector = Icons.Rounded.Home,
+                                                contentDescription = stringResource(R.string.viewer_home)
                                             )
+                                        }
+                                        if (canShowOutline) {
+                                            FilledTonalIconButton(
+                                                onClick = {
+                                                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                                                    isTocVisible = true
+                                                },
+                                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                                    containerColor = chromeColors.tonalContainer,
+                                                    contentColor = chromeColors.content
+                                                )
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Rounded.FormatListBulleted,
+                                                    contentDescription = stringResource(R.string.toc_title)
+                                                )
+                                            }
                                         }
                                     }
                                 },
@@ -788,6 +807,7 @@ fun ViewerScreen(
                                 selectionHighlightColor = selectionHighlightColor,
                                 fontSizeSp = prefs.fontSizeSp,
                                 lineHeight = prefs.lineHeight,
+                                textWidthPercent = prefs.textWidthPercent,
                                 readingFont = prefs.readingFont,
                                 codeFont = prefs.codeFont,
                                 isMonospaced = uiState.capabilities.isMonospaced,

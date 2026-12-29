@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.WidthNormal
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -94,6 +95,7 @@ import com.markreader.ui.theme.ReadingFontFamily
 import com.markreader.ui.theme.SansReadingFontFamily
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 private const val GITHUB_REPO_URL = "https://github.com/usamaiqb/mark-reader"
 
@@ -103,7 +105,8 @@ private const val GITHUB_REPO_URL = "https://github.com/usamaiqb/mark-reader"
 private fun ReaderPreviewCard(
     preferences: UserPreferences,
     fontSizeSp: Float,
-    lineHeight: Float
+    lineHeight: Float,
+    textWidthPercent: Int
 ) {
     val context = LocalContext.current
     val isSystemDark = isSystemInDarkTheme()
@@ -155,9 +158,14 @@ private fun ReaderPreviewCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Column(
+            modifier = Modifier.padding(vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -182,38 +190,41 @@ private fun ReaderPreviewCard(
                     )
                 }
             }
-            Text(
-                text = stringResource(R.string.settings_preview_heading),
-                fontFamily = readingFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = (fontSizeSp * 1.2f).sp,
-                lineHeight = (fontSizeSp * 1.2f * lineHeight).sp,
-                color = contentColor
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.settings_preview_body),
-                fontFamily = readingFamily,
-                fontSize = fontSizeSp.sp,
-                lineHeight = (fontSizeSp * lineHeight).sp,
-                textAlign = textAlign,
-                color = contentColor,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Surface(
-                color = tonalColor,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            // The card stands in for the screen, so the text width setting shows here to scale.
+            Column(modifier = Modifier.fillMaxWidth(textWidthPercent / 100f)) {
                 Text(
-                    text = stringResource(R.string.settings_preview_code),
-                    fontFamily = codeFamily,
-                    fontSize = (fontSizeSp * 0.85f).sp,
-                    lineHeight = (fontSizeSp * 0.85f * lineHeight).sp,
-                    color = contentColor,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    text = stringResource(R.string.settings_preview_heading),
+                    fontFamily = readingFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (fontSizeSp * 1.2f).sp,
+                    lineHeight = (fontSizeSp * 1.2f * lineHeight).sp,
+                    color = contentColor
                 )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.settings_preview_body),
+                    fontFamily = readingFamily,
+                    fontSize = fontSizeSp.sp,
+                    lineHeight = (fontSizeSp * lineHeight).sp,
+                    textAlign = textAlign,
+                    color = contentColor,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Surface(
+                    color = tonalColor,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_preview_code),
+                        fontFamily = codeFamily,
+                        fontSize = (fontSizeSp * 0.85f).sp,
+                        lineHeight = (fontSizeSp * 0.85f * lineHeight).sp,
+                        color = contentColor,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    )
+                }
             }
         }
     }
@@ -243,6 +254,10 @@ fun SettingsScreen(
     }
     var lineHeightDraft by rememberSaveable(preferences.lineHeight) {
         mutableFloatStateOf(preferences.lineHeight)
+    }
+
+    var textWidthDraft by rememberSaveable(preferences.textWidthPercent) {
+        mutableFloatStateOf(preferences.textWidthPercent.toFloat())
     }
 
     val scrollBehavior = rememberExpressiveScrollBehavior()
@@ -304,7 +319,8 @@ fun SettingsScreen(
                 ReaderPreviewCard(
                     preferences = preferences,
                     fontSizeSp = fontSizeDraft,
-                    lineHeight = lineHeightDraft
+                    lineHeight = lineHeightDraft,
+                    textWidthPercent = textWidthDraft.roundToInt()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -413,6 +429,23 @@ fun SettingsScreen(
                         },
                         valueRange = 1.2f..2.0f,
                         steps = 7
+                    )
+                    SliderSettingsRow(
+                        position = SegmentPosition.Middle,
+                        icon = Icons.Rounded.WidthNormal,
+                        title = stringResource(R.string.settings_text_width),
+                        valueLabel = stringResource(
+                            R.string.settings_text_width_value,
+                            textWidthDraft.roundToInt()
+                        ),
+                        value = textWidthDraft,
+                        onValueChange = { textWidthDraft = it },
+                        onValueChangeFinished = {
+                            viewModel.setTextWidthPercent(textWidthDraft.roundToInt())
+                        },
+                        // Steps of 2%, which the default is on.
+                        valueRange = 50f..100f,
+                        steps = 24
                     )
                     ControlSettingsRow(
                         position = SegmentPosition.Last,

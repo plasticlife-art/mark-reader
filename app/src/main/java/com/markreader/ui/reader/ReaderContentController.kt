@@ -10,6 +10,8 @@ internal data class ContentKey(
     val textHash: Int,
     val fontSizeSp: Float,
     val lineHeight: Float,
+    /** The space beside the text. It reflows the text, so a change restores the position too. */
+    val sidePaddingPx: Int,
     val readingFont: ReadingFontPreference,
     val codeFont: CodeFontPreference,
     val isMonospaced: Boolean,
@@ -118,6 +120,7 @@ internal class ReaderContentController(
             textHash = 0,
             fontSizeSp = -1f,
             lineHeight = -1f,
+            sidePaddingPx = -1,
             readingFont = ReadingFontPreference.Merriweather,
             codeFont = CodeFontPreference.JetBrainsMono,
             isMonospaced = false,

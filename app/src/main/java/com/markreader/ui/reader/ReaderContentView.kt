@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -30,8 +31,9 @@ import com.markreader.data.TextAlignmentPreference
 import com.markreader.format.ReaderContent
 import kotlinx.coroutines.flow.Flow
 
-/** The reader's own padding around the text, in dp, on all four sides. */
+/** The reader's own padding above and below the text, in dp. The sides are a setting. */
 private const val READER_PADDING_DP = 16
+private const val PERCENT = 100
 
 /**
  * Where in the viewport a revealed target lands: one this-many-th of the way down rather than
@@ -127,6 +129,8 @@ fun RenderedTextView(
     selectionHighlightColor: Int,
     fontSizeSp: Float,
     lineHeight: Float,
+    /** How much of the width the text takes. The rest is split between the two sides. */
+    textWidthPercent: Int,
     readingFont: ReadingFontPreference,
     textAlignment: TextAlignmentPreference,
     modifier: Modifier = Modifier,
@@ -152,11 +156,15 @@ fun RenderedTextView(
         is ReaderContent.Spans -> content.text
         is ReaderContent.Markdown, is ReaderContent.Table -> ""
     }
-    val contentKey = remember(text, fontSizeSp, lineHeight, readingFont, codeFont, isMonospaced, textAlignment) {
+    val sidePaddingPx = LocalWindowInfo.current.containerSize.width * (PERCENT - textWidthPercent) / (2 * PERCENT)
+    val contentKey = remember(
+        text, fontSizeSp, lineHeight, sidePaddingPx, readingFont, codeFont, isMonospaced, textAlignment
+    ) {
         ContentKey(
             textHash = text.hashCode(),
             fontSizeSp = fontSizeSp,
             lineHeight = lineHeight,
+            sidePaddingPx = sidePaddingPx,
             readingFont = readingFont,
             codeFont = codeFont,
             isMonospaced = isMonospaced,
@@ -209,7 +217,7 @@ fun RenderedTextView(
             // the common case and all four have to be cheap in it.
             update = { scrollView ->
                 val textView = scrollView.getChildAt(0) as? TextView ?: return@AndroidView
-                applyTopInset(textView, contentTopInset)
+                applyTextPadding(textView, contentTopInset, sidePaddingPx)
                 controller.applyText(textView, text, spanned)
                 // After the text, so the matches are never drawn over the text they replaced.
                 (textView as? SearchHighlightTextView)?.searchHighlights = searchHighlights
@@ -301,23 +309,19 @@ private fun buildReaderScrollView(
 }
 
 /**
- * Puts the chrome's height into the text's top padding, if it has moved.
+ * Puts the chrome's height into the text's top padding, and the space the text width setting
+ * leaves into its sides, if either has moved.
  *
  * The chrome overlays the reader, so its height belongs to the content rather than to the
  * viewport. Padding keeps the viewport a constant size — `maxScrollY` never moves, Android never
  * clamps `scrollY`, and the text scrolls up into the space the bar leaves when it collapses.
  */
-private fun applyTopInset(textView: TextView, contentTopInset: Dp) {
+private fun applyTextPadding(textView: TextView, contentTopInset: Dp, sidePaddingPx: Int) {
     val density = textView.context.resources.displayMetrics.density
     val contentTopPx =
         (READER_PADDING_DP * density).toInt() + (contentTopInset.value * density).toInt()
-    if (textView.paddingTop != contentTopPx) {
-        textView.setPadding(
-            textView.paddingLeft,
-            contentTopPx,
-            textView.paddingRight,
-            textView.paddingBottom
-        )
+    if (textView.paddingTop != contentTopPx || textView.paddingLeft != sidePaddingPx) {
+        textView.setPadding(sidePaddingPx, contentTopPx, sidePaddingPx, textView.paddingBottom)
     }
 }
 

@@ -36,6 +36,9 @@ enum class TextAlignmentPreference {
 const val DEFAULT_FONT_SIZE_SP = 18f
 const val DEFAULT_LINE_HEIGHT = 1.6f
 
+/** Leaves about 16dp a side on a phone. */
+const val DEFAULT_TEXT_WIDTH_PERCENT = 92
+
 data class UserPreferences(
     val appThemeMode: AppThemeModePreference = AppThemeModePreference.System,
     val useDynamicColors: Boolean = true,
@@ -45,6 +48,8 @@ data class UserPreferences(
     val codeFont: CodeFontPreference = CodeFontPreference.JetBrainsMono,
     val fontSizeSp: Float = DEFAULT_FONT_SIZE_SP,
     val lineHeight: Float = DEFAULT_LINE_HEIGHT,
+    /** How much of the screen's width the text takes. The rest is split between the two sides. */
+    val textWidthPercent: Int = DEFAULT_TEXT_WIDTH_PERCENT,
     val textAlignment: TextAlignmentPreference = TextAlignmentPreference.Left,
     /** Keep the screen from dimming while a document is open. */
     val keepScreenOn: Boolean = false,

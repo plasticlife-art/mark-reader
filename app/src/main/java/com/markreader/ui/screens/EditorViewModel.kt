@@ -396,11 +396,12 @@ class EditorViewModel(
         } catch (_: IllegalStateException) {
             // The provider answered but is in no state to be queried.
         }
-        return@withContext uri.lastPathSegment
+        // A provider that has withdrawn a file will not name it either; the recent list still can.
+        return@withContext recentFilesRepository.displayNameFor(uri.toString()) ?: uri.lastPathSegment
     }
 
     private suspend fun readDocument(uri: Uri): DecodedText? {
-        val bytes = DocumentSource.read(getApplication<Application>().contentResolver, uri)
+        val bytes = DocumentSource.read(getApplication(), uri)
             ?: return null
         return withContext(Dispatchers.Default) { TextCodec.decode(bytes) }
     }

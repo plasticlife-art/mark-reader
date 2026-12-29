@@ -143,12 +143,20 @@
 		 * `markdown.css` gives its 26px gutter to `html` *and* to `body`, so the two add up.
 		 * `document-overrides.css` already leaves a narrow screen one gutter; this does the
 		 * same above its 600px breakpoint, where a tablet would otherwise get both. One is
-		 * enough, and `body` keeps its own. Here rather than in the stylesheet because a
+		 * enough, and `body` sets its own below. Here rather than in the stylesheet because a
 		 * desktop preview has the width to spare, so past that breakpoint it is this host's
 		 * business. An exported file is unaffected: it takes none of this block.
 		 */
 		html {
 			padding-inline: 0;
+		}
+
+		/*
+		 * The text width setting, in place of the gutter the stylesheets give `body`. What the
+		 * text does not take is split between the two sides.
+		 */
+		body {
+			padding-inline: calc((100% - var(--mr-text-width, 92%)) / 2);
 		}
 
 		/* WebView otherwise inflates text on a "wide" page, fighting the configured size. */

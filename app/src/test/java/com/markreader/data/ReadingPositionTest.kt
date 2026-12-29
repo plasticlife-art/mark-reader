@@ -28,6 +28,18 @@ class ReadingPositionTest {
     }
 
     @Test
+    fun `a position moves with its file, and the later of two is kept`() {
+        val moved = ReadingPositionCodec.move(listOf(entry("old", 3), entry("x", 2), entry("new", 1)), "old", "new")
+        assertEquals(listOf("new" to 3L, "x" to 2L), moved.map { it.uri to it.savedAt })
+
+        val kept = ReadingPositionCodec.move(listOf(entry("new", 3), entry("old", 1)), "old", "new")
+        assertEquals(listOf("new" to 3L), kept.map { it.uri to it.savedAt })
+
+        val untouched = listOf(entry("x", 2))
+        assertEquals(untouched, ReadingPositionCodec.move(untouched, "old", "new"))
+    }
+
+    @Test
     fun `a line the document no longer has falls back to progress`() {
         val position = ReadingPosition(line = 40.5f, progress = 0.8f)
         assertEquals(40.5f, position.lineWithin(41))

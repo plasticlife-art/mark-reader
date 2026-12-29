@@ -29,7 +29,6 @@
     <string name="viewer_switch_to_dark_surface">Dunkler Hintergrund</string>
     <string name="viewer_wrap_code_blocks">Zeilenumbruch in Codeblöcken</string>
     <string name="viewer_export_and_share">Exportieren und teilen</string>
-    <string name="viewer_reading_progress">Gelesen</string>
     <string name="viewer_reading_progress_percent">%1$d%%</string>
     <string name="viewer_empty_file">Diese Datei ist leer.</string>
     <string name="viewer_open_different_file">Andere Datei öffnen</string>

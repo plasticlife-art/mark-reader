@@ -29,7 +29,6 @@
     <string name="viewer_switch_to_dark_surface">Tmavé pozadí</string>
     <string name="viewer_wrap_code_blocks">Zalamovat řádky v blocích kódu</string>
     <string name="viewer_export_and_share">Exportovat a sdílet</string>
-    <string name="viewer_reading_progress">Přečteno</string>
     <string name="viewer_reading_progress_percent">%1$d%%</string>
     <string name="viewer_empty_file">Tento soubor je prázdný.</string>
     <string name="viewer_open_different_file">Otevřít jiný soubor</string>

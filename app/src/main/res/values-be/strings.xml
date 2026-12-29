@@ -29,7 +29,6 @@
     <string name="viewer_switch_to_dark_surface">Цёмны фон</string>
     <string name="viewer_wrap_code_blocks">Перанос радкоў у блоках кода</string>
     <string name="viewer_export_and_share">Экспарт і абагульванне</string>
-    <string name="viewer_reading_progress">Прачытана</string>
     <string name="viewer_reading_progress_percent">%1$d%%</string>
     <string name="viewer_empty_file">Гэты файл пусты.</string>
     <string name="viewer_open_different_file">Адкрыць іншы файл</string>

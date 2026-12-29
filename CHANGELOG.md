@@ -10,6 +10,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - A home button in the reader's top bar, which also works when the document was opened from another app.
 - A Text width setting for the reader.
 
+### Changed
+- The table of contents shows long headings in full instead of cutting them to one line. Indentation shows the heading level.
+
 ### Fixed
 - The reading position and the recent entry are kept when another app hands over the same file under a new address.
 

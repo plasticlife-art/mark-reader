@@ -29,7 +29,6 @@
     <string name="viewer_switch_to_dark_surface">Fundo escuro</string>
     <string name="viewer_wrap_code_blocks">Quebrar linhas nos blocos de código</string>
     <string name="viewer_export_and_share">Exportar e compartilhar</string>
-    <string name="viewer_reading_progress">Lido</string>
     <string name="viewer_reading_progress_percent">%1$d%%</string>
     <string name="viewer_empty_file">Este arquivo está vazio.</string>
     <string name="viewer_open_different_file">Abrir outro arquivo</string>

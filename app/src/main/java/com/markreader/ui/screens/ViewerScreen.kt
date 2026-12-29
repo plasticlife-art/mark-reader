@@ -22,7 +22,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.background
@@ -99,6 +98,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -1154,12 +1155,11 @@ private fun TocHeadingRow(
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "tocContainerColor"
     )
-    val indent = when (heading.level) {
-        1 -> 0.dp
-        2 -> 12.dp
-        else -> 24.dp
-    }
+    // The indent is the only visible sign of the level, so TalkBack gets it in words.
+    val indent = 12.dp * (heading.level - 1)
+    val level = stringResource(R.string.toc_heading_level, heading.level)
     Surface(
+        selected = isActive,
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(
@@ -1171,51 +1171,14 @@ private fun TocHeadingRow(
         color = containerColor,
         contentColor = colors.content
     ) {
-        Row(
-            modifier = Modifier.padding(
-                start = 16.dp + indent,
-                top = 12.dp,
-                bottom = 12.dp,
-                end = 12.dp
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Surface(
-                color = colors.surface,
-                contentColor = colors.muted,
-                shape = CircleShape
-            ) {
-                Text(
-                    text = stringResource(R.string.toc_heading_level, heading.level),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                )
-            }
-            Text(
-                text = heading.text,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            if (isActive) {
-                Surface(
-                    color = colors.surface,
-                    contentColor = colors.content,
-                    shape = CircleShape
-                ) {
-                    Text(
-                        text = stringResource(R.string.viewer_reading_progress),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    )
-                }
-            }
-        }
+        Text(
+            text = heading.text,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
+            modifier = Modifier
+                .padding(start = 16.dp + indent, top = 12.dp, end = 16.dp, bottom = 12.dp)
+                .semantics { contentDescription = "$level, ${heading.text}" }
+        )
     }
 }
 

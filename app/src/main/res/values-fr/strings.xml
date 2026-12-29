@@ -29,7 +29,6 @@
     <string name="viewer_switch_to_dark_surface">Fond sombre</string>
     <string name="viewer_wrap_code_blocks">Retour à la ligne dans les blocs de code</string>
     <string name="viewer_export_and_share">Exporter et partager</string>
-    <string name="viewer_reading_progress">Lu</string>
     <string name="viewer_reading_progress_percent">%1$d%%</string>
     <string name="viewer_empty_file">Ce fichier est vide.</string>
     <string name="viewer_open_different_file">Ouvrir un autre fichier</string>

@@ -29,7 +29,6 @@
     <string name="viewer_switch_to_dark_surface">Tamna pozadina</string>
     <string name="viewer_wrap_code_blocks">Prelamaj retke u blokovima koda</string>
     <string name="viewer_export_and_share">Izvezi i podijeli</string>
-    <string name="viewer_reading_progress">Pročitano</string>
     <string name="viewer_reading_progress_percent">%1$d%%</string>
     <string name="viewer_empty_file">Ova je datoteka prazna.</string>
     <string name="viewer_open_different_file">Otvori drugu datoteku</string>

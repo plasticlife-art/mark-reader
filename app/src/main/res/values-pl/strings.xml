@@ -29,7 +29,6 @@
     <string name="viewer_switch_to_dark_surface">Ciemne tło</string>
     <string name="viewer_wrap_code_blocks">Zawijaj wiersze w blokach kodu</string>
     <string name="viewer_export_and_share">Eksportuj i udostępnij</string>
-    <string name="viewer_reading_progress">Przeczytano</string>
     <string name="viewer_reading_progress_percent">%1$d%%</string>
     <string name="viewer_empty_file">Ten plik jest pusty.</string>
     <string name="viewer_open_different_file">Otwórz inny plik</string>
